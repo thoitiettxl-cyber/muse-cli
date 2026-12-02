@@ -1,0 +1,16 @@
+[project]
+name = "muse-cli"
+version = "0.1.0"
+description = "Agent-native CLI for operating muse.ai video generation (CLI-Anything conventions)"
+requires-python = ">=3.10"
+dependencies = ["click>=8.0", "playwright>=1.40"]
+
+[project.scripts]
+muse-cli = "muse_cli.cli:main"
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["muse_cli"]
