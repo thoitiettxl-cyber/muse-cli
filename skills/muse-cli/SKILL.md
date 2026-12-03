@@ -9,7 +9,7 @@ Agent-native CLI for muse.ai video generation (CLI-Anything conventions: JSON ou
 
 ## Prerequisites
 
-- Chrome running with CDP at `http://localhost:29229` (default; override with `MUSE_CDP`)
+- Chrome running with CDP at `http://localhost:29229` (default; override with `MUSE_CDP`); use `muse-cli open --profile muse01` to launch the persistent local profile with CDP enabled
 - A muse.ai tab already logged in (login is manual/OTP — never automate it)
 - `uv` on PATH
 
@@ -18,6 +18,7 @@ Agent-native CLI for muse.ai video generation (CLI-Anything conventions: JSON ou
 All commands emit JSON on stdout; progress goes to stderr. `--human` for readable output.
 
 ```bash
+muse-cli open --profile muse01 [--restart]           # open persistent Chrome profile with CDP
 muse-cli status                                  # login state + generated videos in chat
 muse-cli generate --shot S4 --out S4.mp4         # named shot (prompt table in muse_cli/shots.py)
 muse-cli generate --image F1.jpg --prompt "..." --out x.mp4   # freeform

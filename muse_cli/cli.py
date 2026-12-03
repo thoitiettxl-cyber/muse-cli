@@ -9,6 +9,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from core import connect, video_states, real_videos, download_video_element
 from core import generate as core_generate  # noqa
 from shots import SHOTS, PREFIX  # noqa
+from browser import launch as launch_browser
 
 
 def emit(obj, human=False):
@@ -33,6 +34,18 @@ def cli(ctx, human):
     """Operate muse.ai video generation through the logged-in browser (CDP)."""
     ctx.ensure_object(dict)
     ctx.obj["human"] = human
+
+
+@cli.command(name="open")
+@click.option("--profile", default="muse01", help="persistent patchright profile name or directory")
+@click.option("--port", default=29229, help="local CDP port")
+@click.option("--url", default="https://muse.ai/")
+@click.option("--restart", is_flag=True, help="close Chrome for this profile before opening")
+@click.pass_context
+def open_browser(ctx, profile, port, url, restart):
+    """Open Chrome with a persistent profile and CDP enabled."""
+    result = launch_browser(profile=profile, port=port, url=url, restart=restart)
+    emit(result, ctx.obj["human"])
 
 
 @cli.command()
@@ -64,7 +77,7 @@ def generate(ctx, shot, image, prompt, out, timeout):
         if shot not in SHOTS:
             raise click.UsageError(f"unknown shot {shot}; have {sorted(SHOTS)}")
         frame, prmpt = SHOTS[shot]
-        image = image or os.path.join(os.environ.get("MUSE_FRAMES", "/home/ubuntu/repos/mosquito-gta/frames"), frame + ".jpg")
+        image = image or os.path.join(os.environ.get("MUSE_FRAMES", os.path.expanduser("~/repos/mosquito-gta/frames")), frame + ".jpg")
         prompt = prompt or (PREFIX + prmpt)
     if not prompt:
         raise click.UsageError("need --prompt or --shot")
@@ -76,7 +89,7 @@ def generate(ctx, shot, image, prompt, out, timeout):
 
 @cli.command()
 @click.argument("shots", nargs=-1)
-@click.option("--outdir", default="/home/ubuntu/repos/mosquito-gta/footage")
+@click.option("--outdir", default=os.path.expanduser("~/repos/mosquito-gta/footage"))
 @click.option("--skip-existing/--no-skip-existing", default=True)
 @click.pass_context
 def batch(ctx, shots, outdir, skip_existing):
@@ -90,7 +103,7 @@ def batch(ctx, shots, outdir, skip_existing):
                 results.append({"shot": shot, "skipped": True, "out": out})
                 continue
             frame, prmpt = SHOTS[shot]
-            image = os.path.join(os.environ.get("MUSE_FRAMES", "/home/ubuntu/repos/mosquito-gta/frames"), frame + ".jpg")
+            image = os.path.join(os.environ.get("MUSE_FRAMES", os.path.expanduser("~/repos/mosquito-gta/frames")), frame + ".jpg")
             try:
                 r = core_generate(p, image, PREFIX + prmpt, out, log=log)
                 r["shot"] = shot

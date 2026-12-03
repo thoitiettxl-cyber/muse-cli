@@ -3,11 +3,12 @@ import base64
 import os
 import time
 
-CDP = os.environ.get("MUSE_CDP", "http://localhost:29229")
+def cdp_url():
+    return os.environ.get("MUSE_CDP", "http://localhost:29229")
 
 
 def connect(p):
-    b = p.chromium.connect_over_cdp(CDP)
+    b = p.chromium.connect_over_cdp(cdp_url())
     pages = [pg for ctx in b.contexts for pg in ctx.pages if 'muse.ai' in pg.url]
     if not pages:
         raise RuntimeError("no muse.ai tab open in the browser")
