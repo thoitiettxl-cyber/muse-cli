@@ -5,14 +5,17 @@ Agent-native CLI for operating [muse.ai](https://muse.ai) video generation throu
 ## Requirements
 
 - `uv` on PATH (deps are resolved per-run)
-- Chrome/Chromium running with remote debugging at `http://localhost:29229` (override with `MUSE_CDP`); `muse-cli open` launches the persistent local profile with CDP enabled
-- A muse.ai tab already logged in (login is manual — OTP by email, never automate it)
+- Chrome/Chromium running with remote debugging. `muse-cli use NAME` opens the active persistent account profile and `core.py` automatically connects to its registered CDP port; `MUSE_CDP` still overrides this for one-off use
+- A muse.ai tab already logged in for the selected account (OTP by email; user supplies the code)
 
 ## Commands
 
 ```bash
-muse-cli open --profile muse01 [--restart]              # open persistent Chrome profile with CDP
-muse-cli status                                        # login state + videos found in chat
+muse-cli accounts                                      # list registered accounts and active account
+muse-cli use pixel                                     # switch active account + open its persistent profile
+muse-cli use thaomtam                                  # switch to another saved account
+muse-cli open --profile muse01 [--restart]              # open a specific persistent Chrome profile with CDP
+muse-cli status                                        # login state + videos found in chat for active account
 muse-cli generate --image frame.jpg --prompt "..." --out clip.mp4
 muse-cli generate --shot S1 --out S1.mp4               # named shot from the built-in table
 muse-cli batch S1 S2 S3 --outdir footage/              # sequential batch, skips existing files

@@ -4,7 +4,17 @@ import os
 import time
 
 def cdp_url():
-    return os.environ.get("MUSE_CDP", "http://localhost:29229")
+    if os.environ.get("MUSE_CDP"):
+        return os.environ["MUSE_CDP"]
+    try:
+        try:
+            from .accounts import active_account
+        except ImportError:
+            from accounts import active_account
+        _name, account = active_account()
+        return f"http://localhost:{account['port']}"
+    except Exception:
+        return "http://localhost:29229"
 
 
 def connect(p):

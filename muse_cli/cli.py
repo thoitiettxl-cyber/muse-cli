@@ -8,6 +8,7 @@ import click
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from core import connect, video_states, real_videos, download_video_element
 from core import generate as core_generate  # noqa
+from accounts import active_account, active_name, load_accounts, set_active
 from shots import SHOTS, PREFIX  # noqa
 from browser import launch as launch_browser
 
@@ -45,6 +46,29 @@ def cli(ctx, human):
 def open_browser(ctx, profile, port, url, restart):
     """Open Chrome with a persistent profile and CDP enabled."""
     result = launch_browser(profile=profile, port=port, url=url, restart=restart)
+    emit(result, ctx.obj["human"])
+
+
+@cli.command(name="accounts")
+@click.pass_context
+def list_accounts(ctx):
+    """List persistent Muse accounts and the active account."""
+    active = active_name()
+    rows = []
+    for name, account in sorted(load_accounts().items()):
+        rows.append({"name": name, "email": account.get("email"), "profile": account.get("profile"), "port": account.get("port"), "active": name == active})
+    emit({"active": active, "accounts": rows}, ctx.obj["human"])
+
+
+@cli.command(name="use")
+@click.argument("name")
+@click.option("--restart", is_flag=True, help="restart Chrome for the selected profile")
+@click.pass_context
+def use_account(ctx, name, restart):
+    """Select the active Muse account and open its persistent browser profile."""
+    account = set_active(name)
+    result = launch_browser(profile=account["profile"], port=int(account["port"]), url="https://muse.ai/", restart=restart)
+    result.update({"active": name, "email": account.get("email")})
     emit(result, ctx.obj["human"])
 
 
